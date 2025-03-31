@@ -1,0 +1,79 @@
+scalar Time
+
+type Problem {
+  id: ID!
+  title: String!
+  difficulty: String!
+  description: String!
+  examples: [Example!]!
+  testCases: [TestCase!]!
+  createdAt: Time!
+  updatedAt: Time!
+}
+
+type Example {
+  input: String!
+  output: String!
+  explanation: String
+}
+
+type TestCase {
+  input: String!
+  output: String!
+  isHidden: Boolean!
+}
+
+type Submission {
+  id: ID!
+  problemId: ID!
+  code: String!
+  language: String!
+  status: String!
+  result: String
+  error: String
+  executionTime: Int
+  memoryUsage: Int
+  createdAt: Time!
+}
+
+type ProblemConnection {
+  edges: [ProblemEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+type ProblemEdge {
+  cursor: String!
+  node: Problem!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+  startCursor: String
+  endCursor: String
+}
+
+input PaginationInput {
+  first: Int
+  after: String
+  last: Int
+  before: String
+}
+
+input SubmitCodeInput {
+  problemId: ID!
+  code: String!
+  language: String!
+}
+
+type Query {
+  problems(pagination: PaginationInput!): ProblemConnection!
+  problem(id: ID!): Problem!
+  submission(id: ID!): Submission!
+}
+
+type Mutation {
+  submitCode(input: SubmitCodeInput!): Submission!
+  testCode(input: SubmitCodeInput!): Submission!
+}
