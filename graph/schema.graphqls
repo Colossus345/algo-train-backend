@@ -1,0 +1,57 @@
+# GraphQL schema example
+#
+# https://gqlgen.com/getting-started/
+
+enum Difficulty{
+  EASY
+  MEDIUM
+  HARD
+}
+type TestCase{
+    Input:String!
+    Output:String!
+}
+type Problem{
+  ID:ID
+  Name:String!
+  Description:String!
+  Difficulty: Difficulty! 
+  TestCases:[TestCase]
+}
+input TestCaseInput{
+    Input:String!
+    Output:String!
+}
+input ProblemInput{
+  ID:ID
+  Name:String!
+  Description:String!
+  Difficulty: Difficulty! 
+  TestCases:[TestCaseInput]
+}
+input Pagination{
+  skip: Int
+  take: Int
+}
+
+type Status{
+  Status:Boolean!
+  Message:String!
+}
+input SourceCode{
+  Lang:String!
+  Source:String!
+}
+
+type Mutation {
+  CreateProblem(input: ProblemInput!): Problem
+  UpdateProblem(input: ProblemInput!): Problem
+  DeleteProblem(input: ID!): Boolean! 
+  Submit(input:SourceCode!):Status!
+}
+
+type Query {
+  Test(input:SourceCode!): Status! 
+  Problem(input: ID!): Problem
+  Problems(input: ID!): Problem
+}
