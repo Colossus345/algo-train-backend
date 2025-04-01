@@ -33,7 +33,6 @@ func (r *ProblemService) Delete(id string) (model.Status, error) {
 }
 
 func (r *ProblemService) TestTask(source model.SourceCode) (model.Status, error) {
-
 	return model.Status{Status: true}, nil
 }
 

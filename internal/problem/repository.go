@@ -1,6 +1,9 @@
 package problem
 
-import "github.com/Colossus345/algo-train-backend/graph/model"
+import (
+	"github.com/Colossus345/algo-train-backend/graph/model"
+	"gorm.io/gorm"
+)
 
 type ProblemRepository interface {
 	Problems(model.Pagination) ([]model.Problem, error)
@@ -10,10 +13,11 @@ type ProblemRepository interface {
 	Delete(string) (model.Status, error)
 }
 type rep struct {
+	conn *gorm.DB
 }
 
-func NewRepository(db interface{}) ProblemRepository {
-	return &rep{}
+func NewRepository(conn *gorm.DB) ProblemRepository {
+	return &rep{conn: conn}
 }
 
 func (r *rep) Problems(pag model.Pagination) ([]model.Problem, error) {
