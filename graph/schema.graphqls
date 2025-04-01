@@ -52,6 +52,6 @@ type Mutation {
 
 type Query {
   Test(input:SourceCode!): Status! 
-  Problem(input: ID!): Problem
-  Problems(input: ID!): Problem
+  Problem(input: ID!): Problem!
+  Problems(input: Pagination!): [Problem!]!
 }

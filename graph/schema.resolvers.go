@@ -13,17 +13,18 @@ import (
 
 // CreateProblem is the resolver for the CreateProblem field.
 func (r *mutationResolver) CreateProblem(ctx context.Context, input model.ProblemInput) (*model.Problem, error) {
-	panic(fmt.Errorf("not implemented: CreateProblem - CreateProblem"))
+	return r.Ps.Create(input)
 }
 
 // UpdateProblem is the resolver for the UpdateProblem field.
 func (r *mutationResolver) UpdateProblem(ctx context.Context, input model.ProblemInput) (*model.Problem, error) {
-	panic(fmt.Errorf("not implemented: UpdateProblem - UpdateProblem"))
+	return r.Ps.Update(input)
 }
 
 // DeleteProblem is the resolver for the DeleteProblem field.
 func (r *mutationResolver) DeleteProblem(ctx context.Context, input string) (bool, error) {
-	panic(fmt.Errorf("not implemented: DeleteProblem - DeleteProblem"))
+	s, err := r.Ps.Delete(input)
+	return s.Status, err
 }
 
 // Submit is the resolver for the Submit field.
@@ -38,12 +39,24 @@ func (r *queryResolver) Test(ctx context.Context, input model.SourceCode) (*mode
 
 // Problem is the resolver for the Problem field.
 func (r *queryResolver) Problem(ctx context.Context, input string) (*model.Problem, error) {
-	panic(fmt.Errorf("not implemented: Problem - Problem"))
+	res, err := r.Ps.Problem(input)
+	if err != nil {
+		return nil, err
+	}
+	return &res, nil
 }
 
 // Problems is the resolver for the Problems field.
-func (r *queryResolver) Problems(ctx context.Context, input string) (*model.Problem, error) {
-	panic(fmt.Errorf("not implemented: Problems - Problems"))
+func (r *queryResolver) Problems(ctx context.Context, input model.Pagination) ([]*model.Problem, error) {
+	res, err := r.Ps.Problems(input)
+	if err != nil {
+		return nil, err
+	}
+	result := make([]*model.Problem, len(res))
+	for i, p := range res {
+		result[i] = &p
+	}
+	return result, nil
 }
 
 // Mutation returns MutationResolver implementation.

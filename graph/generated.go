@@ -64,7 +64,7 @@ type ComplexityRoot struct {
 
 	Query struct {
 		Problem  func(childComplexity int, input string) int
-		Problems func(childComplexity int, input string) int
+		Problems func(childComplexity int, input model.Pagination) int
 		Test     func(childComplexity int, input model.SourceCode) int
 	}
 
@@ -88,7 +88,7 @@ type MutationResolver interface {
 type QueryResolver interface {
 	Test(ctx context.Context, input model.SourceCode) (*model.Status, error)
 	Problem(ctx context.Context, input string) (*model.Problem, error)
-	Problems(ctx context.Context, input string) (*model.Problem, error)
+	Problems(ctx context.Context, input model.Pagination) ([]*model.Problem, error)
 }
 
 type executableSchema struct {
@@ -215,7 +215,7 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Query.Problems(childComplexity, args["input"].(string)), true
+		return e.complexity.Query.Problems(childComplexity, args["input"].(model.Pagination)), true
 
 	case "Query.Test":
 		if e.complexity.Query.Test == nil {
@@ -513,13 +513,13 @@ func (ec *executionContext) field_Query_Problems_args(ctx context.Context, rawAr
 func (ec *executionContext) field_Query_Problems_argsInput(
 	ctx context.Context,
 	rawArgs map[string]any,
-) (string, error) {
+) (model.Pagination, error) {
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
 	if tmp, ok := rawArgs["input"]; ok {
-		return ec.unmarshalNID2string(ctx, tmp)
+		return ec.unmarshalNPagination2githubᚗcomᚋColossus345ᚋalgoᚑtrainᚑbackendᚋgraphᚋmodelᚐPagination(ctx, tmp)
 	}
 
-	var zeroVal string
+	var zeroVal model.Pagination
 	return zeroVal, nil
 }
 
@@ -1215,11 +1215,14 @@ func (ec *executionContext) _Query_Problem(ctx context.Context, field graphql.Co
 		return graphql.Null
 	}
 	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
 		return graphql.Null
 	}
 	res := resTmp.(*model.Problem)
 	fc.Result = res
-	return ec.marshalOProblem2ᚖgithubᚗcomᚋColossus345ᚋalgoᚑtrainᚑbackendᚋgraphᚋmodelᚐProblem(ctx, field.Selections, res)
+	return ec.marshalNProblem2ᚖgithubᚗcomᚋColossus345ᚋalgoᚑtrainᚑbackendᚋgraphᚋmodelᚐProblem(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_Problem(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -1272,18 +1275,21 @@ func (ec *executionContext) _Query_Problems(ctx context.Context, field graphql.C
 	}()
 	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
 		ctx = rctx // use context from middleware stack in children
-		return ec.resolvers.Query().Problems(rctx, fc.Args["input"].(string))
+		return ec.resolvers.Query().Problems(rctx, fc.Args["input"].(model.Pagination))
 	})
 	if err != nil {
 		ec.Error(ctx, err)
 		return graphql.Null
 	}
 	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
 		return graphql.Null
 	}
-	res := resTmp.(*model.Problem)
+	res := resTmp.([]*model.Problem)
 	fc.Result = res
-	return ec.marshalOProblem2ᚖgithubᚗcomᚋColossus345ᚋalgoᚑtrainᚑbackendᚋgraphᚋmodelᚐProblem(ctx, field.Selections, res)
+	return ec.marshalNProblem2ᚕᚖgithubᚗcomᚋColossus345ᚋalgoᚑtrainᚑbackendᚋgraphᚋmodelᚐProblemᚄ(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_Query_Problems(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -3906,13 +3912,16 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 		case "Problem":
 			field := field
 
-			innerFunc := func(ctx context.Context, _ *graphql.FieldSet) (res graphql.Marshaler) {
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
 				defer func() {
 					if r := recover(); r != nil {
 						ec.Error(ctx, ec.Recover(ctx, r))
 					}
 				}()
 				res = ec._Query_Problem(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
 				return res
 			}
 
@@ -3925,13 +3934,16 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 		case "Problems":
 			field := field
 
-			innerFunc := func(ctx context.Context, _ *graphql.FieldSet) (res graphql.Marshaler) {
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
 				defer func() {
 					if r := recover(); r != nil {
 						ec.Error(ctx, ec.Recover(ctx, r))
 					}
 				}()
 				res = ec._Query_Problems(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
 				return res
 			}
 
@@ -4435,6 +4447,69 @@ func (ec *executionContext) marshalNID2string(ctx context.Context, sel ast.Selec
 		}
 	}
 	return res
+}
+
+func (ec *executionContext) unmarshalNPagination2githubᚗcomᚋColossus345ᚋalgoᚑtrainᚑbackendᚋgraphᚋmodelᚐPagination(ctx context.Context, v any) (model.Pagination, error) {
+	res, err := ec.unmarshalInputPagination(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNProblem2githubᚗcomᚋColossus345ᚋalgoᚑtrainᚑbackendᚋgraphᚋmodelᚐProblem(ctx context.Context, sel ast.SelectionSet, v model.Problem) graphql.Marshaler {
+	return ec._Problem(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNProblem2ᚕᚖgithubᚗcomᚋColossus345ᚋalgoᚑtrainᚑbackendᚋgraphᚋmodelᚐProblemᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Problem) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	var wg sync.WaitGroup
+	isLen1 := len(v) == 1
+	if !isLen1 {
+		wg.Add(len(v))
+	}
+	for i := range v {
+		i := i
+		fc := &graphql.FieldContext{
+			Index:  &i,
+			Result: &v[i],
+		}
+		ctx := graphql.WithFieldContext(ctx, fc)
+		f := func(i int) {
+			defer func() {
+				if r := recover(); r != nil {
+					ec.Error(ctx, ec.Recover(ctx, r))
+					ret = nil
+				}
+			}()
+			if !isLen1 {
+				defer wg.Done()
+			}
+			ret[i] = ec.marshalNProblem2ᚖgithubᚗcomᚋColossus345ᚋalgoᚑtrainᚑbackendᚋgraphᚋmodelᚐProblem(ctx, sel, v[i])
+		}
+		if isLen1 {
+			f(i)
+		} else {
+			go f(i)
+		}
+
+	}
+	wg.Wait()
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNProblem2ᚖgithubᚗcomᚋColossus345ᚋalgoᚑtrainᚑbackendᚋgraphᚋmodelᚐProblem(ctx context.Context, sel ast.SelectionSet, v *model.Problem) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._Problem(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalNProblemInput2githubᚗcomᚋColossus345ᚋalgoᚑtrainᚑbackendᚋgraphᚋmodelᚐProblemInput(ctx context.Context, v any) (model.ProblemInput, error) {

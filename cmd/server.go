@@ -12,18 +12,29 @@ import (
 	"github.com/99designs/gqlgen/graphql/handler/transport"
 	"github.com/99designs/gqlgen/graphql/playground"
 	"github.com/Colossus345/algo-train-backend/graph"
+	"github.com/Colossus345/algo-train-backend/internal/problem"
+	"github.com/Colossus345/algo-train-backend/pkg/db"
 	"github.com/vektah/gqlparser/v2/ast"
 )
 
-const defaultPort = "8080"
+const defaultPort = "8081"
 
 func main() {
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = defaultPort
 	}
+	dbConn, err := db.NewConnection()
+	if err != nil {
+		log.Fatal(err)
+	}
 
-	srv := handler.New(graph.NewExecutableSchema(graph.Config{Resolvers: &graph.Resolver{}}))
+	withProblemService := func(r *graph.Resolver) {
+		r.Ps = problem.NewProblemService(problem.NewRepository(dbConn))
+	}
+
+	resolver := graph.NewResolver(withProblemService)
+	srv := handler.New(graph.NewExecutableSchema(graph.Config{Resolvers: resolver}))
 
 	srv.AddTransport(transport.Options{})
 	srv.AddTransport(transport.GET{})

@@ -20,11 +20,11 @@ func (r *ProblemService) Problem(id string) (model.Problem, error) {
 	return r.rep.Problem(id)
 }
 
-func (r *ProblemService) Create(problem model.ProblemInput) (model.Problem, error) {
+func (r *ProblemService) Create(problem model.ProblemInput) (*model.Problem, error) {
 	return r.rep.Create(problem)
 }
 
-func (r *ProblemService) Update(problem model.ProblemInput) (model.Problem, error) {
+func (r *ProblemService) Update(problem model.ProblemInput) (*model.Problem, error) {
 	return r.rep.Update(problem)
 }
 
